@@ -72,7 +72,22 @@ bun scripts/convert.js 2026 top2000      # Generate simplified song list
 
 ## Docker
 
+Pull the pre-built image from GitHub Container Registry:
+
+```
+docker pull ghcr.io/bastiaanno/top2000-viewer:latest
+docker run -p 3001:3001 \
+  -v $(pwd)/certs:/app/certs \
+  -v $(pwd)/config.json:/app/config.json \
+  -v $(pwd)/data:/app/data \
+  ghcr.io/bastiaanno/top2000-viewer:latest
+```
+
+Or build locally:
+
 ```
 docker build -t top2000-viewer .
 docker run -p 3001:3001 -v $(pwd)/certs:/app/certs -v $(pwd)/config.json:/app/config.json top2000-viewer
 ```
+
+Images are published automatically on push to `master` (tagged `master` and `latest`) and on version tags (e.g. `v1.2.0` publishes `1.2.0`, `1.2`, and `latest`).
