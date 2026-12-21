@@ -1,5 +1,5 @@
 # Simple production container for Top2000 viewer
-FROM node:24-alpine
+FROM oven/bun:1-alpine
 
 # Create app directory
 WORKDIR /app
@@ -9,20 +9,20 @@ RUN apk add --no-cache tzdata
 ENV TZ=Europe/Amsterdam
 
 # Install prod dependencies first for better caching
-COPY package*.json ./
-RUN npm install --omit=dev
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 
 # Copy source
 COPY . .
 
 # Ensure app files are owned by the non-root runtime user
-RUN chown -R node:node /app
+RUN chown -R bun:bun /app
 
 # Use non-root user provided by the base image
-USER node
+USER bun
 
 # Expose HTTPS port as defined in config.json (default 3001)
 EXPOSE 3001
 
 ENV NODE_ENV=production
-CMD ["npm", "start"]
+CMD ["bun", "src/index.js"]

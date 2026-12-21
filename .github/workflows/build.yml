@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Syntax check all JS files
+        run: |
+          for f in $(find src modules scripts -name '*.js'); do
+            node --check "$f" || exit 1
+          done
+          echo "All JS files passed syntax check"
+
+      - name: Validate JSON files
+        run: |
+          bun -e "JSON.parse(require('fs').readFileSync('config.json')); console.log('config.json: OK')"
+          bun -e "JSON.parse(require('fs').readFileSync('package.json')); console.log('package.json: OK')"
+          for f in $(find data -name '*.json' 2>/dev/null); do
+            bun -e "JSON.parse(require('fs').readFileSync('$f')); console.log('$f: OK')" || exit 1
+          done
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: top2000-viewer:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

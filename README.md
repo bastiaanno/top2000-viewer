@@ -20,14 +20,16 @@ config.json   Application configuration
 
 ## Installation
 
+Requires [Bun](https://bun.sh) (v1.0+).
+
 1. Clone this repository: `git clone https://github.com/bastiaanno/top2000-viewer.git`
-2. Install dependencies: `npm install`
+2. Install dependencies: `bun install`
 3. Place TLS certificates in `certs/`:
    - `Top2000-key.pem`
    - `Top2000.pem`
    - `Top2000-chain.pem`
 4. Edit `config.json` (see below)
-5. Run: `npm start`
+5. Run: `bun start`
 
 ## Configuration
 
@@ -60,7 +62,13 @@ Each edition directory under `data/` (e.g. `data/top2025/`) must contain:
 - `votes.json` — listener votes per song
 - `presenters.json` — DJ schedule per hour
 
-Use the scripts in `scripts/` to fetch and convert data from the NPO API.
+Use the scripts in `scripts/` to fetch and convert data from the NPO API:
+
+```
+bun scripts/songParser.js 2026 top2000   # Fetch raw data
+bun scripts/build_hours.js 2026 top2000  # Generate hour boundaries
+bun scripts/convert.js 2026 top2000      # Generate simplified song list
+```
 
 ## Docker
 
