@@ -1,14 +1,18 @@
-import { config, hours, io, presenters, songs } from "../index.js";
+import { config, hours, io, presenters, songs } from "../src/state.js";
+
 function songAt(id) {
   return songs.positions[id - 1];
 }
+
 function removeParentheses(text) {
   // Strip the first parenthesized fragment (e.g. remix/version notes) from titles
   return text.replace(/\([^)]*\)/, "");
 }
+
 function getHourCount(date, hour) {
   return hours.findIndex((item) => item.day == date && item.hour == hour);
 }
+
 // given an hour of the day (0-23), figures out which DJ is presenting then
 function presenterInHour(hour) {
   console.log("Finding presenter for hour", hour);
@@ -30,6 +34,7 @@ function isLastSongInHour(id) {
   }
   return false;
 }
+
 function findHour(date, hour) {
   for (var i = 0; i < hours.length; i++) {
     if (hours[i].day === date && hours[i].hour === hour) {
@@ -38,6 +43,7 @@ function findHour(date, hour) {
   }
   return -2;
 }
+
 function isLive(month, date, hour) {
   return (
     config.testMode ||
@@ -50,6 +56,7 @@ function isLive(month, date, hour) {
       hour <= 20)
   );
 }
+
 function showHourOverview() {
   console.log("showing hour overview");
   var d = new Date();
@@ -92,14 +99,7 @@ function showHourOverview() {
     io.emit("editionInfo", config.evergreen ? "Evergreen top 1000" : "Top2000");
   }
 }
-function getFilePath() {
-  if (!config.evergreen && !config.top2000)
-    throw new Error("No edition type specified!");
-  if (!config.editionYear) throw new Error("No editionYear specified!");
 
-  const prefix = config.evergreen ? "evergreen" : "top";
-  return `${prefix}${config.editionYear}/`;
-}
 export {
   songAt,
   removeParentheses,
@@ -109,5 +109,4 @@ export {
   findHour,
   isLive,
   showHourOverview,
-  getFilePath,
 };
