@@ -1,64 +1,48 @@
 import fs from "fs";
-async function getData() {
-  const req = await fetch(
-    "https://www.nporadio2.nl/api/charts/top-2000-van-2023-12-25",
-    {
-      cache: "default",
-      credentials: "include",
-      headers: {
-        Accept: "*/*",
-        "Accept-Language": "en-GB,en;q=0.9",
-        "sentry-trace": "829431b98b67413ca012301420eb0e1e-84d23efa7d6cfc38-0",
-        "User-Agent":
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
-      },
-      method: "GET",
-      mode: "cors",
-      redirect: "follow",
-      referrer: "https://www.nporadio4.nl/thema/klassieke-top-400-lijst",
-      referrerPolicy: "strict-origin-when-cross-origin",
-    }
-  );
-  var data = await req.json();
-  var out = {
-    chartDate: data.chartDate,
-    isActive: data.editionIsActive,
-    positions: [],
-    hours: [],
-  };
-  var currentHour;
-  var hourCounter = 1;
-  data.positions.reverse().forEach((position) => {
-    if (position.broadcastTime !== currentHour)
-      out.hours.push({
-        day: parseInt(position.broadcastTime.split(" ")[1]),
-        hour: parseInt(position.broadcastTime.split(" ")[4].split(":")[0]),
-        start_id: position.position.current,
-        hourOftotal: hourCounter++,
-      });
-    currentHour = position.broadcastTime;
-    out.positions.push({
-      edition: "2023",
-      id: position.position.current,
-      previous: position.position.previous,
-      broadcastUnixTime: position.broadcastUnixTime,
-      title: position.track.title,
-      artist: position.track.artist,
-    });
-  });
-  return out;
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootDir = join(__dirname, "..");
+
+const year = process.argv[2] || new Date().getFullYear();
+const edition = process.argv[3] || "top2000";
+
+const config = JSON.parse(fs.readFileSync(join(rootDir, "config.json")));
+const isEvergreen = edition === "evergreen" || config.evergreen;
+const prefix = isEvergreen ? "evergreen" : "top";
+const apiHost = isEvergreen ? "www.nporadio5.nl" : "www.nporadio2.nl";
+
+const url = isEvergreen
+  ? `https://${apiHost}/api/charts/evergreen-top-1000-van-${year}`
+  : `https://${apiHost}/api/charts/npo-radio-2-top-2000-van-${year}-12-25`;
+
+console.log(`Fetching ${url} ...`);
+
+const req = await fetch(url, {
+  headers: {
+    Accept: "*/*",
+    "User-Agent": "Top2000-viewer/1.0",
+  },
+});
+
+if (!req.ok) {
+  console.error(`HTTP ${req.status}: ${req.statusText}`);
+  process.exit(1);
 }
 
-getData().then((out) => {
-  if (!fs.existsSync("./top" + new Date().getFullYear() + "/")) {
-    fs.mkdirSync("./top" + new Date().getFullYear() + "/");
-  }
-  fs.writeFileSync(
-    "./top" + new Date().getFullYear() + "/hours.json",
-    JSON.stringify(out.hours)
-  );
-  fs.writeFileSync(
-    "./top" + new Date().getFullYear() + "/songs.json",
-    JSON.stringify(out.positions.reverse())
-  );
-});
+const data = await req.json();
+
+const dataDir = join(rootDir, "data", `${prefix}${year}`);
+if (!fs.existsSync(dataDir)) {
+  fs.mkdirSync(dataDir, { recursive: true });
+}
+
+// Save the raw API response — build_hours.js and convert.js process it further.
+fs.writeFileSync(
+  join(dataDir, "songs-unpruned.json"),
+  JSON.stringify(data, null, 2)
+);
+
+console.log(`Saved ${data.positions?.length ?? 0} positions to ${dataDir}/songs-unpruned.json`);
+console.log(`Next: run build_hours.js and convert.js from the ${dataDir} directory.`);
