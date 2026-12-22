@@ -1,7 +1,6 @@
 {
   "ports": {
-    "http": 3000,
-    "https": 3001
+    "http": 3000
   },
   "tz": 0,
   "testMode": true,

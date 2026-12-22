@@ -1,5 +1,5 @@
 import fs from "fs";
-import https from "https";
+import http from "http";
 import express from "express";
 import * as socket_io from "socket.io";
 import { fileURLToPath } from "url";
@@ -12,15 +12,10 @@ export const rootDir = join(__dirname, "..");
 // --- Configuration ---
 export const config = loadConfig();
 
-// --- Express / HTTPS / Socket.io ---
+// --- Express / HTTP / Socket.io ---
 export const app = express();
-const certs = {
-  key: fs.readFileSync(join(rootDir, "certs/Top2000-key.pem")),
-  cert: fs.readFileSync(join(rootDir, "certs/Top2000.pem")),
-  ca: fs.readFileSync(join(rootDir, "certs/Top2000-chain.pem")),
-};
-export const httpsServer = https.Server(certs, app);
-export const io = new socket_io.Server(httpsServer);
+export const server = http.Server(app);
+export const io = new socket_io.Server(server);
 
 // --- Data files ---
 const filePath = getFilePath(config);

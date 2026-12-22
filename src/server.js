@@ -1,6 +1,6 @@
 import express from "express";
 import { join } from "path";
-import { config, app, io, httpsServer, state, rootDir } from "./state.js";
+import { config, app, io, server, state, rootDir } from "./state.js";
 import { showHourOverview } from "../modules/helpers.js";
 
 const publicDir = join(rootDir, "public");
@@ -38,5 +38,7 @@ export function setupSocketHandlers() {
 }
 
 export function startServer() {
-  httpsServer.listen(config.ports.https);
+  server.listen(config.ports.http, () =>
+    console.log(`HTTP server listening on port ${config.ports.http}`)
+  );
 }

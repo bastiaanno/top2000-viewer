@@ -21,8 +21,8 @@ RUN chown -R bun:bun /app
 # Use non-root user provided by the base image
 USER bun
 
-# Expose HTTPS port as defined in config.json (default 3001)
-EXPOSE 3001
+# Expose HTTP port as defined in config.json (default 3000)
+EXPOSE 3000
 
 ENV NODE_ENV=production
 CMD ["bun", "src/index.js"]

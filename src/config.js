@@ -16,10 +16,8 @@ export function validateConfig(cfg) {
   if (!Number.isInteger(cfg.editionYear))
     errors.push("editionYear must be an integer");
   if (!Number.isFinite(cfg.tz)) errors.push("tz must be a number");
-  if (!cfg.ports || !Number.isInteger(cfg.ports.https))
-    errors.push("ports.https must be set to a number");
-  if (cfg.ports?.http !== undefined && !Number.isInteger(cfg.ports.http))
-    errors.push("ports.http must be a number when provided");
+  if (!cfg.ports || !Number.isInteger(cfg.ports.http))
+    errors.push("ports.http must be set to a number");
   if (
     !cfg.polling ||
     !Number.isInteger(cfg.polling.interval) ||
