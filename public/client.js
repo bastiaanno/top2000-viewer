@@ -56,7 +56,7 @@ $(function () {
 
       if (msg.currentSong.position) {
         var difference =
-          msg.currentSong.position.current - msg.currentSong.position.previous;
+          msg.currentSong.position.previous - msg.currentSong.position.current;
         if (msg.currentSong.position.previous === 0) {
           // $("#current-song-difference").html("&#9644;");
           $("#current-song-difference").html(
